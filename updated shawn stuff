@@ -1,0 +1,527 @@
+#include <FEHLCD.h>
+#include <FEHUtility.h>
+#include "FEHKeyboard.h"
+#include <FEHImages.h> 
+const float GRAVITY = 2.0;         //Pulls cube and stuff
+const float JUMP_STRENGTH = -20.0; //jump stregth
+const int GROUND_Y = 200;          //Y of floor
+const int side_length = 20;        // size
+
+void PlayGame();
+void Statistics();
+void Instructions();
+void Credits();
+int MainMenu();
+
+int LoadLevel();
+
+void RunGame(int difficulty);
+void Jump(bool &jumping, int &jumpFrame, int &playerY);
+
+bool CheckCollision(int playerX, int playerY, int obstacleX, int obstacleY);
+
+void DisplayLose();
+void DisplayCompletion();
+
+int main()
+{
+    int running = 1;
+    int choice;
+
+    LCD.SetBackgroundColor(BLACK);
+
+    while(running)
+    {
+        choice = MainMenu();
+
+        switch(choice)
+        {
+            case 1:
+                PlayGame();
+                break;
+
+            case 2:
+                Statistics();
+                break;
+
+            case 3:
+                Instructions();
+                break;
+
+            case 4:
+                Credits();
+                break;
+
+            case 5:
+                running = 0;
+                break;
+        }
+    }
+
+    LCD.Clear(BLACK);
+
+    return 0;
+}
+
+int MainMenu()
+{
+    float x, y;
+
+    while(true)
+    {
+        LCD.Clear(BLACK);
+
+        LCD.SetFontColor(WHITE);
+
+        LCD.WriteAt("MAIN MENU", 95, 10);
+
+        LCD.DrawRectangle(60, 40, 200, 30);
+        LCD.WriteAt("1. Play Game", 90, 48);
+
+        LCD.DrawRectangle(60, 80, 200, 30);
+        LCD.WriteAt("2. Statistics", 90, 88);
+
+        LCD.DrawRectangle(60, 120, 200, 30);
+        LCD.WriteAt("3. Instructions", 80, 128);
+
+        LCD.DrawRectangle(60, 160, 200, 30);
+        LCD.WriteAt("4. Credits", 95, 168);
+
+        LCD.DrawRectangle(60, 200, 200, 30);
+        LCD.WriteAt("5. Exit", 110, 208);
+
+        LCD.Update();
+
+        while(!LCD.Touch(&x,&y));
+
+        if(x >= 60 && x <= 260)
+        {
+            if(y >= 40 && y <= 70)
+            {
+                while(LCD.Touch(&x,&y));
+                return 1;
+            }
+
+            if(y >= 80 && y <= 110)
+            {
+                while(LCD.Touch(&x,&y));
+                return 2;
+            }
+
+            if(y >= 120 && y <= 150)
+            {
+                while(LCD.Touch(&x,&y));
+                return 3;
+            }
+
+            if(y >= 160 && y <= 190)
+            {
+                while(LCD.Touch(&x,&y));
+                return 4;
+            }
+
+            if(y >= 200 && y <= 230)
+            {
+                while(LCD.Touch(&x,&y));
+                return 5;
+            }
+        }
+
+        while(LCD.Touch(&x,&y));
+    }
+}
+void drawgeometrydashcube(float x, float y, float size) {
+    //border
+    LCD.SetFontColor(BLACK);
+    LCD.FillRectangle(x - 2, y - 2, size + 4, size + 4);
+
+    //body
+    LCD.SetFontColor(ORANGE);
+    LCD.FillRectangle(x, y, size, size);
+    //eyes 
+    LCD.SetFontColor(CYAN);
+    float eyeSize = size * 0.22;
+    float eyeY = y + (size * 0.25);
+    LCD.FillRectangle(x + (size * 0.2), eyeY, eyeSize, eyeSize);
+    LCD.FillRectangle(x + (size * 0.58), eyeY, eyeSize, eyeSize);
+
+    //mouth
+    float mouthWidth = size * 0.6;
+    float mouthHeight = size * 0.18;
+    LCD.FillRectangle(x + (size * 0.2), y + (size * 0.65), mouthWidth, mouthHeight);
+}
+void PlayGame()
+{
+    int difficulty;
+ 
+    difficulty = LoadLevel();
+
+    if(difficulty != 0)
+    {
+        RunGame(difficulty);
+    }
+}
+
+int LoadLevel()
+{
+    float x, y;
+
+    while(true)
+    {
+        LCD.Clear(BLACK);
+
+        LCD.SetFontColor(WHITE);
+
+        LCD.WriteAt("SELECT LEVEL", 85, 20);
+
+        LCD.DrawRectangle(60, 40, 200, 40);
+        LCD.WriteAt("EASY", 130, 52);
+
+        LCD.DrawRectangle(60, 100, 200, 40);
+        LCD.WriteAt("MEDIUM", 120, 112);
+
+        LCD.DrawRectangle(60, 160, 200, 40);
+        LCD.WriteAt("HARD", 130, 172);
+
+        LCD.DrawRectangle(60, 205, 200, 30);
+        LCD.WriteAt("RETURN", 110, 208);
+
+        LCD.Update();
+
+        while(!LCD.Touch(&x,&y));
+
+        if(x >= 60 && x <= 260)
+        {
+            if(y >= 40 && y <= 80)
+            {
+                while(LCD.Touch(&x,&y));
+                return 1;
+            }
+
+            if(y >= 100 && y <= 140)
+            {
+                while(LCD.Touch(&x,&y));
+                return 2;
+            }
+        }
+            if(y >= 160 && y <= 200)
+        {
+                while(LCD.Touch(&x,&y));
+                return 3; 
+        }
+
+        if(x >= 60 && x <= 220 &&
+           y >= 200 && y <= 230)
+        {
+            while(LCD.Touch(&x,&y));
+            return 0;
+        }
+
+        while(LCD.Touch(&x,&y));
+
+    }
+}
+
+void RunGame(int difficulty)
+{
+    float x, y;
+    float x1=80;
+    float y1=GROUND_Y-side_length;
+     FEHImage triangle;
+    triangle.Open("triangle.png");
+
+    int obstacleX = 320;
+    int obstacleY = 185;
+
+    int obstacleX2 = 520;
+    int obstacleY2 = 185;
+
+    int obstacleX3= 620;
+    int obswidth=20;
+    int obsheight=40;
+
+
+    bool jumping = false;
+    int jumpFrame = 0;
+
+    int score = 0;
+  
+
+    float velocity=0.0;
+    while(true)
+    {
+    
+        LCD.Clear(BLACK);
+
+        // Ground
+        LCD.SetFontColor(WHITE);
+        LCD.DrawLine(0,200,320,200);
+
+        // Start jump
+       if (Keyboard.isPressed(KEY_UP)) {
+            if (y1 >= GROUND_Y - side_length) {
+                velocity = JUMP_STRENGTH;
+            }
+        }
+        //physics
+        velocity+=GRAVITY;
+        y1+=velocity;
+        // ground check
+        if (y1>=GROUND_Y-side_length) {
+            y1=GROUND_Y-side_length;
+            velocity=0.0;
+        }
+
+        // Move first obstacle
+        obstacleX -= 4;
+
+        // Move second obstacle in Medium mode
+        if(difficulty >= 2)
+        {
+            obstacleX2 -= 4;
+        }
+
+        // Reset first obstacle
+        if(obstacleX < -10)
+        {
+            obstacleX = 320;
+        }
+
+        // Reset second obstacle
+        if(difficulty >= 2 && obstacleX2 < -10)
+        {
+            obstacleX2 = 320;
+        }
+         if(difficulty == 3)
+        {
+            obstacleX3 -= 4;
+        }
+         if(obstacleX3 < -40)
+        {
+            obstacleX3 = 620; // Reset position
+        }
+
+
+        // Draw player
+ drawgeometrydashcube(x1,y1,side_length); 
+
+        // Draw first obstacle
+        LCD.SetFontColor(RED);
+        LCD.FillRectangle(obstacleX, obstacleY, 10, 15);
+
+        // Draw second obstacle in Medium mode/hard
+        if(difficulty == 3)
+{
+    triangle.Draw(obstacleX, GROUND_Y - 20);
+    triangle.Draw(obstacleX2, GROUND_Y - 20);
+    triangle.Draw(obstacleX3, GROUND_Y - 20);}
+        else if(difficulty == 2)
+        {
+            LCD.FillRectangle(obstacleX2, obstacleY2,10, 15);
+        }
+
+        // Check first obstacle collision
+        if(CheckCollision(x1,y1, obstacleX, obstacleY))
+        {
+            DisplayLose();
+            return;
+        }
+
+        // Check second obstacle collision
+        if(difficulty == 2 &&
+           CheckCollision(x1,y1, obstacleX2, obstacleY2))
+        {
+            DisplayLose(); return;
+        }
+        if(difficulty == 3 && CheckCollision(x1, y1, obstacleX3, GROUND_Y - 20))
+        {
+            DisplayLose(); return;                      
+}
+
+        score++;
+
+        LCD.SetFontColor(WHITE);
+        LCD.WriteAt("Score:",5,5);
+        LCD.WriteAt(score,90,5);
+
+        if(score >= 1000)
+        {
+            DisplayCompletion();
+            return;
+        }
+
+        LCD.Update();
+        Sleep(.02);
+    }
+}
+
+void Jump(bool &jumping, int &jumpFrame, int &playerY)
+{
+    if(jumping)
+    {
+        if(jumpFrame < 10)
+        {
+            playerY -= 5;
+        }
+        else if(jumpFrame < 20)
+        {
+            playerY += 5;
+        }
+        else
+        {
+            jumping = false;
+            jumpFrame = 0;
+            playerY = 182;
+        }
+
+        jumpFrame++;
+    }
+}
+
+bool CheckCollision(int playerX,
+                    int playerY,
+                    int obstacleX,
+                    int obstacleY)
+{
+    int playerWidth = side_length;
+    int playerHeight = side_length;
+
+    int obstacleWidth = 20;
+    int obstacleHeight = 20;
+
+    if(playerX + playerWidth > obstacleX && playerX < obstacleX + obstacleWidth &&   playerY + playerHeight > obstacleY &&   playerY < obstacleY + obstacleHeight)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+void DisplayLose()
+{
+    float x, y;
+
+    LCD.Clear(BLACK);
+
+    LCD.SetFontColor(RED);
+    LCD.WriteAt("GAME OVER", 90, 80);
+
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Touch To Return", 70, 130);
+
+    LCD.Update();
+
+    while(!LCD.Touch(&x,&y));
+    while(LCD.Touch(&x,&y));
+}
+
+void DisplayCompletion()
+{
+    float x, y;
+
+    LCD.Clear(BLACK);
+
+    LCD.SetFontColor(GREEN);
+    LCD.WriteAt("LEVEL COMPLETE!", 40, 80);
+
+    LCD.SetFontColor(WHITE);
+    LCD.WriteAt("Touch To Return", 70, 130);
+
+    LCD.Update();
+
+    while(!LCD.Touch(&x,&y));
+    while(LCD.Touch(&x,&y));
+}
+
+void Statistics()
+{
+    float x, y;
+
+    LCD.Clear(BLACK);
+
+    LCD.WriteAt("STATISTICS", 85, 20);
+
+    LCD.WriteAt("Games Played", 40, 70);
+    LCD.WriteAt("Wins", 40, 100);
+    LCD.WriteAt("Losses", 40, 130);
+    LCD.WriteAt("Best Score", 40, 160);
+
+    LCD.DrawRectangle(80, 200, 160, 30);
+    LCD.WriteAt("Return", 125, 208);
+
+    while(true)
+    {
+        if(LCD.Touch(&x,&y))
+        {
+            if(x >= 80 && x <= 240 &&
+               y >= 200 && y <= 230)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
+}
+
+void Instructions()
+{
+    float x, y;
+
+    LCD.Clear(BLACK);
+
+    LCD.WriteAt("INSTRUCTIONS", 70, 20);
+
+    LCD.WriteAt("Touch screen to jump.",20,90);
+    LCD.WriteAt("Avoid red obstacles.",20,120);
+    LCD.WriteAt("Reach score 1000.",20,150);
+    LCD.WriteAt("Good luck!",20,180);
+
+    LCD.DrawRectangle(80, 200, 160, 30);
+    LCD.WriteAt("Return", 125, 208);
+
+    while(true)
+    {
+        if(LCD.Touch(&x,&y))
+        {
+            if(x >= 80 && x <= 240 &&
+               y >= 200 && y <= 230)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
+}
+
+void Credits()
+{
+    float x, y;
+
+    LCD.Clear(BLACK);
+
+    LCD.WriteAt("CREDITS",100,30);
+
+    LCD.WriteAt("Sean Zura",90,80);
+    LCD.WriteAt("Joseph Mayer-Heckathorn",15,115);
+    LCD.WriteAt("ENGR 1281H",95,150);
+
+    LCD.DrawRectangle(80, 200, 160, 30);
+    LCD.WriteAt("Return",125,208);
+
+    while(true)
+    {
+        if(LCD.Touch(&x,&y))
+        {
+            if(x >= 80 && x <= 240 &&
+               y >= 200 && y <= 230)
+            {
+                while(LCD.Touch(&x,&y));
+                return;
+            }
+        }
+    }
+}
+/*
+mingw32-make -o update
+.\game.exe
+*/
