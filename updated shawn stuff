@@ -1,9 +1,8 @@
 #include <FEHLCD.h>
 #include <FEHUtility.h>
 #include "FEHKeyboard.h"
-#include <FEHImages.h> 
 const float GRAVITY = 2.0;         //Pulls cube and stuff
-const float JUMP_STRENGTH = -20.0; //jump stregth
+const float JUMP_STRENGTH = -22.0; //jump stregth
 const int GROUND_Y = 200;          //Y of floor
 const int side_length = 20;        // size
 
@@ -179,7 +178,6 @@ int LoadLevel()
 
         LCD.DrawRectangle(60, 100, 200, 40);
         LCD.WriteAt("MEDIUM", 120, 112);
-
         LCD.DrawRectangle(60, 160, 200, 40);
         LCD.WriteAt("HARD", 130, 172);
 
@@ -224,125 +222,125 @@ int LoadLevel()
 
 void RunGame(int difficulty)
 {
-    float x, y;
-    float x1=80;
-    float y1=GROUND_Y-side_length;
-     FEHImage triangle;
-    triangle.Open("triangle.png");
-
+    float x1 = 80;
+    float y1 = GROUND_Y-side_length;
     int obstacleX = 320;
     int obstacleY = 185;
-
     int obstacleX2 = 520;
     int obstacleY2 = 185;
-
-    int obstacleX3= 620;
-    int obswidth=20;
-    int obsheight=40;
-
-
-    bool jumping = false;
-    int jumpFrame = 0;
-
+    int obstacleX3 = 620;
+    int obstacleY3 = 185;
     int score = 0;
-  
+    float velocity = 0.0;
 
-    float velocity=0.0;
     while(true)
     {
-    
         LCD.Clear(BLACK);
 
         // Ground
         LCD.SetFontColor(WHITE);
-        LCD.DrawLine(0,200,320,200);
+        LCD.DrawLine(0, 200, 320, 200);
 
         // Start jump
-       if (Keyboard.isPressed(KEY_UP)) {
+        if (Keyboard.isPressed(KEY_UP)) {
             if (y1 >= GROUND_Y - side_length) {
                 velocity = JUMP_STRENGTH;
             }
         }
-        //physics
-        velocity+=GRAVITY;
-        y1+=velocity;
-        // ground check
-        if (y1>=GROUND_Y-side_length) {
-            y1=GROUND_Y-side_length;
-            velocity=0.0;
+        // Physics
+        velocity += GRAVITY;
+        y1 += velocity;
+        //ground check
+        if (y1 >= GROUND_Y - side_length) {
+            y1 = GROUND_Y - side_length;
+            velocity = 0.0;
         }
 
-        // Move first obstacle
+        //move obstacles
         obstacleX -= 4;
 
-        // Move second obstacle in Medium mode
         if(difficulty >= 2)
         {
             obstacleX2 -= 4;
         }
 
-        // Reset first obstacle
+        if(difficulty == 3)
+        {
+            obstacleX3 -= 4;
+        }
+
+        //reset obstacles
         if(obstacleX < -10)
         {
             obstacleX = 320;
         }
 
-        // Reset second obstacle
         if(difficulty >= 2 && obstacleX2 < -10)
         {
             obstacleX2 = 320;
         }
-         if(difficulty == 3)
-        {
-            obstacleX3 -= 4;
-        }
-         if(obstacleX3 < -40)
-        {
-            obstacleX3 = 620; // Reset position
-        }
 
+        if(difficulty == 3 && obstacleX3 < -40)
+        {
+            obstacleX3 = 620; 
+        }
 
         // Draw player
- drawgeometrydashcube(x1,y1,side_length); 
+        drawgeometrydashcube(x1, y1, side_length); 
 
-        // Draw first obstacle
+        // Draw obstacles
         LCD.SetFontColor(RED);
-        LCD.FillRectangle(obstacleX, obstacleY, 10, 15);
-
-        // Draw second obstacle in Medium mode/hard
         if(difficulty == 3)
-{
-    triangle.Draw(obstacleX, GROUND_Y - 20);
-    triangle.Draw(obstacleX2, GROUND_Y - 20);
-    triangle.Draw(obstacleX3, GROUND_Y - 20);}
+        {
+            LCD.FillRectangle(obstacleX, obstacleY, 10, 15);
+            LCD.FillRectangle(obstacleX2, obstacleY2, 10, 15);
+            LCD.FillRectangle(obstacleX3, obstacleY3, 10, 15);
+        }
         else if(difficulty == 2)
         {
-            LCD.FillRectangle(obstacleX2, obstacleY2,10, 15);
+            LCD.FillRectangle(obstacleX, obstacleY, 10, 15);
+            LCD.FillRectangle(obstacleX2, obstacleY2, 10, 15);
+        }
+        else 
+        {
+            LCD.FillRectangle(obstacleX, obstacleY, 10, 15);
         }
 
-        // Check first obstacle collision
-        if(CheckCollision(x1,y1, obstacleX, obstacleY))
+        // collisons
+        if(difficulty == 3)
         {
-            DisplayLose();
-            return;
+            bool hitFirst  = CheckCollision(x1, y1, obstacleX, obstacleY);
+            bool hitSecond = CheckCollision(x1, y1, obstacleX2, obstacleY2);
+            bool hitThird  = CheckCollision(x1, y1, obstacleX3, obstacleY3);
+            if (hitFirst || hitSecond || hitThird)
+            {
+                DisplayLose(); 
+                return;
+            }
         }
-
-        // Check second obstacle collision
-        if(difficulty == 2 &&
-           CheckCollision(x1,y1, obstacleX2, obstacleY2))
+        else if(difficulty == 2)
         {
-            DisplayLose(); return;
+            if(CheckCollision(x1, y1, obstacleX, obstacleY) || 
+               CheckCollision(x1, y1, obstacleX2, obstacleY2))
+            {
+                DisplayLose(); 
+                return;
+            }
         }
-        if(difficulty == 3 && CheckCollision(x1, y1, obstacleX3, GROUND_Y - 20))
+        else
         {
-            DisplayLose(); return;                      
-}
+            if(CheckCollision(x1, y1, obstacleX, obstacleY))
+            {
+                DisplayLose();
+                return;
+            }
+        }
 
         score++;
 
         LCD.SetFontColor(WHITE);
-        LCD.WriteAt("Score:",5,5);
-        LCD.WriteAt(score,90,5);
+        LCD.WriteAt("Score:", 5, 5);
+        LCD.WriteAt(score, 90, 5);
 
         if(score >= 1000)
         {
