@@ -4,13 +4,16 @@
 const float GRAVITY = 2.0;         //Pulls cube and stuff
 const float JUMP_STRENGTH = -22.0; //jump stregth
 const int GROUND_Y = 200;          //Y of floor
-const int side_length = 20;        // size
+const int side_length = 20;   
+
+     // size
 
 void PlayGame();
 void Statistics();
 void Instructions();
 void Credits();
 int MainMenu();
+
 
 int LoadLevel();
 
@@ -273,14 +276,30 @@ void RunGame(int difficulty)
         }
 
         //reset obstacles
-       // Reset all obstacles together when the last one goes off screen
-        if(obstacleX4 < -40)
+            if(difficulty==1)
         {
-            obstacleX = 320;
-            obstacleX2 = 420;
-            obstacleX3 = 450;
-            obstacleX4 = 520;
-            
+            if(obstacleX<-10)
+            {
+                obstacleX=320;
+            }
+        }
+        else if(difficulty == 2)
+        {
+            if(obstacleX2 < -10)
+            {
+                obstacleX = 320;
+                obstacleX2 = 420;
+            }
+        }
+        else if(difficulty == 3)
+        {
+            if(obstacleX4 < -40)
+            {
+                obstacleX = 320;
+                obstacleX2 = 420;
+                obstacleX3 = 450;
+                obstacleX4 = 520;
+            }
         }
         // Draw player
         drawgeometrydashcube(x1, y1, side_length); 
