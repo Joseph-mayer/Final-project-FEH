@@ -280,6 +280,7 @@ void RunGame(int difficulty)
             obstacleX2 = 420;
             obstacleX3 = 450;
             obstacleX4 = 520;
+            
         }
         // Draw player
         drawgeometrydashcube(x1, y1, side_length); 
@@ -382,8 +383,8 @@ bool CheckCollision(int playerX,
     int playerWidth = side_length;
     int playerHeight = side_length;
 
-    int obstacleWidth = 20;
-    int obstacleHeight = 20;
+    int obstacleWidth = 10;
+    int obstacleHeight = 15;
 
     if(playerX + playerWidth > obstacleX && playerX < obstacleX + obstacleWidth &&   playerY + playerHeight > obstacleY &&   playerY < obstacleY + obstacleHeight)
     {
