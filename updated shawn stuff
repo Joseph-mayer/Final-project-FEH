@@ -1,7 +1,9 @@
+
 #include <FEHLCD.h>
 #include <FEHUtility.h>
 #include "FEHKeyboard.h"
 
+// Global game constants for physics and layout
 const float GRAVITY = 2.0;
 const float JUMP_STRENGTH = -22.0;
 const int GROUND_Y = 200;
@@ -26,6 +28,12 @@ void DisplayLose();
 void DisplayCompletion();
 void DisplayTimeUp();
 
+// Function: main
+// Description: Main entry point for the program. Manages game loop and menus.
+// Inputs: None
+// Returns: int(0 onsuccessful exit)
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 int main()
 {
     int running = 1;
@@ -66,6 +74,12 @@ int main()
     return 0;
 }
 
+// Function: MainMenu
+// Description: Displays the main menu and handles user arrow touch inputs.
+// Inputs: None
+// Returns: int (Menu choice selection from 1 to 5)
+// Author: Joe
+// Sources: FEH SDP Simulator Manual
 int MainMenu()
 {
     float x, y;
@@ -133,6 +147,12 @@ int MainMenu()
     }
 }
 
+// Function: drawgeometrydashcube
+// Description: Draws the player character(cube with eyes and mouth) on the LCD, looks like geometry dash charecter
+// Inputs: float x (x-position), float y (y-position), float size (dimensions)
+// Returns: None
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual (Animation Template)
 void drawgeometrydashcube(float x, float y, float size)
 {
     // Border
@@ -159,6 +179,12 @@ void drawgeometrydashcube(float x, float y, float size)
                       mouthWidth, mouthHeight);
 }
 
+// Function: PlayGame
+// Description: initiates the loading of the levels and starts gameplay based on selection.
+// Inputs: None
+// Returns: None
+// Author: Joe
+// Sources: FEH SDP Simulator Manual
 void PlayGame()
 {
     int difficulty;
@@ -171,6 +197,12 @@ void PlayGame()
     }
 }
 
+// Function: LoadLevel
+// Description: Displays the level selection screen and handles user choice.
+// Inputs: None
+// Returns: int (Difficulty setting or 0 to return)
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 int LoadLevel()
 {
     float x, y;
@@ -240,6 +272,12 @@ int LoadLevel()
     }
 }
 
+// Function: RunGame
+// Description: Main game loop managing physics, obstacles, score, and state.
+// Inputs: int difficulty(Selected game difficulty/mode)
+// Returns: None
+// Author: Joe
+// Sources: FEH SDP Simulator Manual, Gravity Template, Collision Template
 void RunGame(int difficulty)
 {
     float x1 = 80;
@@ -429,7 +467,7 @@ void RunGame(int difficulty)
         LCD.WriteAt("Score:", 5, 5);
         LCD.WriteAt(score, 90, 5);
 
-        // Time Limit Mode countdown
+        // time limit mode countdown
         if(difficulty == 4)
         {
             elapsedTime = TimeNow() - startTime;
@@ -445,7 +483,7 @@ void RunGame(int difficulty)
             LCD.WriteAt("Time:", 205, 5);
             LCD.WriteAt(timeRemaining, 265, 5);
 
-            // Winning condition for Time Limit Mode
+            // Winning condition for time limit game mode
             if(elapsedTime >= 120)
             {
                 wins++;
@@ -481,6 +519,12 @@ void RunGame(int difficulty)
     }
 }
 
+// Function: Jump
+// Description: Legacy jump animation logic function.
+// Inputs: bool and jumping (jump state reference), int &jumpFrame (frame count reference), int &playerY (player vertical position reference)
+// Returns: None
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 void Jump(bool &jumping, int &jumpFrame, int &playerY)
 {
     if(jumping)
@@ -504,6 +548,12 @@ void Jump(bool &jumping, int &jumpFrame, int &playerY)
     }
 }
 
+// Function: CheckCollision
+// Description:Checks for rectangular touching between player and obstacle.
+// Inputs: int playerX, int playerY, int obstacleX, int obstacleY
+// Returns: bool (true if collision detected, false otherwise)
+// Author: Joe
+// Sources: Collision Template
 bool CheckCollision(int playerX, int playerY, int obstacleX, int obstacleY)
 {
     int playerWidth = side_length;
@@ -520,6 +570,12 @@ bool CheckCollision(int playerX, int playerY, int obstacleX, int obstacleY)
     return false;
 }
 
+// Function: DisplayLose
+// Description: Displays the game over screen and waits for touch input to be able to return.
+// Inputs: None
+// Returns: None
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 void DisplayLose()
 {
     float x, y;
@@ -538,6 +594,12 @@ void DisplayLose()
     while(LCD.Touch(&x,&y));
 }
 
+// Function: DisplayCompletion
+// Description: Displays the level complete screen upon reaching 1000 score(target score)
+// Inputs: None
+// Returns: None
+// Author: Joe
+// Sources: FEH SDP Simulator Manual
 void DisplayCompletion()
 {
     float x, y;
@@ -556,7 +618,12 @@ void DisplayCompletion()
     while(LCD.Touch(&x,&y));
 }
 
-// New Time Limit completion screen
+// Function: DisplayTimeUp
+// Description: Displays time up completion screen for time limit mode
+// Inputs: None
+// Returns: None
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 void DisplayTimeUp()
 {
     float x, y;
@@ -576,6 +643,12 @@ void DisplayTimeUp()
     while(LCD.Touch(&x,&y));
 }
 
+// Function: Statistics
+// Description:Displays game statistics (games played,wins,losses and the best score)
+// Inputs: None
+// Returns: None
+// Author: Joe
+// Sources: FEH SDP Simulator Manual
 void Statistics()
 {
     float x, y;
@@ -616,6 +689,12 @@ void Statistics()
     }
 }
 
+// Function:Instructions
+// Description:Displays game instructions and controls to the player.
+// Inputs: None
+// Returns: None
+// Author: Shaun
+// Sources: FEH SDP Simulator Manual
 void Instructions()
 {
     float x, y;
@@ -648,6 +727,12 @@ void Instructions()
     }
 }
 
+// Function:Credits
+// Description: displays project credits and author details
+// Inputs: None
+// Returns: None
+// Author: Joe
+// Sources: FEH SDP Simulator Manual
 void Credits()
 {
     float x, y;
@@ -679,7 +764,3 @@ void Credits()
     }
 }
 
-/*
-mingw32-make -o update
-.\game.exe
-*/
